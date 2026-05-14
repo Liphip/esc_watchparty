@@ -1,0 +1,204 @@
+{
+"template_id": "idea-to-brief-schema-v1",
+"version": "1.0",
+"generated_at": "2026-05-14T00:00:00+02:00",
+"project_name": "ESC Watchparty Scoreboard",
+"elevator_pitch": "Build a locally hosted web app for Eurovision Song Contest watchparties where guests join by QR code, enter only a display name, rate each act after it performs, submit a final Top 10, and receive serious and humorous statistics. The app should support ESC-style scoring, meme/drinking-category analysis, and aftershow dashboards without distracting guests during the songs.",
+"project_type": "web-app",
+"project_tags": [
+"watchparty",
+"eurovision",
+"local-hosting",
+"voting",
+"statistics",
+"party-game",
+"sqlite"
+],
+"target_users": "Small private ESC watchparty groups using phones on the same local network. One host/admin controls the flow on a laptop, tablet, or TV-connected device; guests are non-technical users who should only need to scan a QR code, enter a name, and vote briefly after each song.",
+"core_problem": "The app solves the problem of making a private ESC watchparty more interactive and funny without forcing people to constantly look at their phones. It should provide structured voting, ESC-style results, and memorable statistics/awards for the group.",
+"functional_requirements": [
+{
+"id": "FR-001",
+"requirement": "The system must allow a host/admin to create a local watchparty room.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "A room is needed to group participants, acts, ratings, rankings, and results for one watchparty session."
+},
+{
+"id": "FR-002",
+"requirement": "The system must allow guests to join the watchparty room via a QR code or direct local URL.",
+"source": "stated",
+"priority": "must-have",
+"notes": "The app is intended for locally hosted use at a watchparty. QR joining should minimize setup friction."
+},
+{
+"id": "FR-003",
+"requirement": "The system must require only a display name from each guest, with no teams and no account system.",
+"source": "stated",
+"priority": "must-have",
+"notes": "The user explicitly rejected teams and wants participants identified only by name."
+},
+{
+"id": "FR-004",
+"requirement": "The system must provide an admin-controlled current-act flow.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "The host should be able to select or advance the current country/act, open voting after a song, lock voting, and move to the next act."
+},
+{
+"id": "FR-005",
+"requirement": "The system must allow guests to rate each act after the song has finished.",
+"source": "stated",
+"priority": "must-have",
+"notes": "The app should be a second-screen app, not a constant live-reaction app. Voting should happen after each act to avoid distracting from the show."
+},
+{
+"id": "FR-006",
+"requirement": "The per-act rating form must support both serious and humorous categories.",
+"source": "stated",
+"priority": "must-have",
+"notes": "The desired combination is statistics plus drinking/meme content. Suggested serious categories are song quality, vocals, and staging. Suggested fun categories are ESC factor and meme potential."
+},
+{
+"id": "FR-007",
+"requirement": "The system should support post-song meme/drinking checkboxes or triggers.",
+"source": "stated",
+"priority": "should-have",
+"notes": "These should not require constant live tracking. Example triggers include fire, wind machine, key change, costume reveal, dramatic floor crawling, weird instrument, ethno drop, smoke machine, giant prop, jury bait, TikTok bait, and someone shouting 'Europe'."
+},
+{
+"id": "FR-008",
+"requirement": "The system must allow guests to submit a final personal Top 10 after all songs have been performed.",
+"source": "stated",
+"priority": "must-have",
+"notes": "This Top 10 should be separate from per-song category ratings and should determine the main party winner."
+},
+{
+"id": "FR-009",
+"requirement": "The system must convert each final Top 10 into ESC-style points.",
+"source": "stated",
+"priority": "must-have",
+"notes": "Use the Eurovision-style point scale: 12 points for rank 1, 10 for rank 2, then 8, 7, 6, 5, 4, 3, 2, 1 for ranks 3 through 10."
+},
+{
+"id": "FR-010",
+"requirement": "The system must compute and display an overall party leaderboard.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "The leaderboard should rank acts by total ESC-style points from guests' final Top 10 rankings."
+},
+{
+"id": "FR-011",
+"requirement": "The system should compute per-act category statistics.",
+"source": "stated",
+"priority": "should-have",
+"notes": "Include average score, serious score, chaos/meme score, staging score, vocal score, and other category-level aggregates."
+},
+{
+"id": "FR-012",
+"requirement": "The system should compute polarization statistics for each act.",
+"source": "stated",
+"priority": "should-have",
+"notes": "Polarization can be calculated using standard deviation or score spread across participants."
+},
+{
+"id": "FR-013",
+"requirement": "The system should compute a 'robbed' statistic.",
+"source": "stated",
+"priority": "should-have",
+"notes": "Robbed index should identify acts with high category ratings but comparatively low ESC-style Top 10 points."
+},
+{
+"id": "FR-014",
+"requirement": "The system should compute meme/drinking awards.",
+"source": "stated",
+"priority": "should-have",
+"notes": "Examples include most chaotic act, most drink-worthy act, biggest meme potential, most predictable ESC staging, most overproduced act, best guilty pleasure, and highest ESC factor."
+},
+{
+"id": "FR-015",
+"requirement": "The system should compute per-person voting statistics.",
+"source": "stated",
+"priority": "should-have",
+"notes": "Examples include harshest voter, kindest voter, most contrarian voter, most chaotic taste, closest to party result, biggest hater, and biggest fan."
+},
+{
+"id": "FR-016",
+"requirement": "The system must provide a results/dashboard screen suitable for showing on a shared display.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "The watchparty needs a central view for the host/TV/laptop where final results and funny statistics can be revealed."
+},
+{
+"id": "FR-017",
+"requirement": "The system should avoid live-reaction mechanics that require users to constantly look at their phones during performances.",
+"source": "stated",
+"priority": "must-have",
+"notes": "Live reactions were considered too distracting. The product should use post-song voting and checkboxes instead."
+},
+{
+"id": "FR-018",
+"requirement": "The system should allow the host to add or import the list of acts.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "The app needs acts/countries/songs in order to run a watchparty. MVP can support manual entry or editing of a predefined list."
+},
+{
+"id": "FR-019",
+"requirement": "The system should support voting state management.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "For each act, voting should have states such as not started, open, locked/submitted, and results hidden or visible."
+},
+{
+"id": "FR-020",
+"requirement": "The system should prevent or clearly handle duplicate submissions from the same participant for the same act.",
+"source": "inferred",
+"priority": "must-have",
+"notes": "A participant should generally have one rating per act and one final Top 10. Editing before lock can be allowed but must be deterministic."
+},
+{
+"id": "FR-021",
+"requirement": "The system should optionally hide interim results until the host reveals them.",
+"source": "inferred",
+"priority": "should-have",
+"notes": "This preserves suspense and avoids influencing later votes."
+},
+{
+"id": "FR-022",
+"requirement": "The system may allow manual entry of official ESC results after the show for comparison.",
+"source": "stated",
+"priority": "nice-to-have",
+"notes": "Post-MVP feature. This enables stats like best predictor, party vs Europe, our robbed act, and biggest disagreement with official results."
+},
+{
+"id": "FR-023",
+"requirement": "The system may support exporting or sharing final results as an image or PDF.",
+"source": "inferred",
+"priority": "nice-to-have",
+"notes": "Suggested as a possible aftershow artifact, not confirmed as MVP."
+}
+],
+"non_functional_requirements": [
+{"id":"NFR-001","category":"compatibility","requirement":"The app must work on mobile phone browsers without requiring installation.","source":"inferred","notes":"Guests should join by scanning a QR code and voting from their phones."},
+{"id":"NFR-002","category":"compatibility","requirement":"The app must be usable on a shared desktop/tablet/TV-connected browser for the admin/results screen.","source":"inferred","notes":"The party needs a visible scoreboard and admin interface."},
+{"id":"NFR-003","category":"reliability","requirement":"The app must function fully on a local network without dependency on external cloud services.","source":"stated","notes":"Local hosting was explicitly requested."},
+{"id":"NFR-004","category":"performance","requirement":"The app should remain responsive for a small private watchparty group.","source":"inferred","notes":"Expected scale is likely a handful to a few dozen participants. Real-time infrastructure is unnecessary for MVP."},
+{"id":"NFR-005","category":"maintainability","requirement":"The implementation should stay simple and avoid overengineering.","source":"inferred","notes":"The product is for a local watchparty. Polling is acceptable; WebSockets are not required unless later justified."},
+{"id":"NFR-006","category":"usability","requirement":"Guest interactions must be quick and low-friction.","source":"stated","notes":"The app should not become a distraction during the ESC performance. Prefer short post-song forms over continuous engagement."},
+{"id":"NFR-007","category":"security","requirement":"The app should not require personal data beyond a display name.","source":"stated","notes":"No login, email, teams, or persistent user identity should be needed for MVP."},
+{"id":"NFR-008","category":"reliability","requirement":"The app should persist party state and votes locally.","source":"inferred","notes":"A database such as SQLite should prevent losing votes on refresh or minor backend restarts."},
+{"id":"NFR-009","category":"accessibility","requirement":"The UI should be readable and usable on phones in a party setting.","source":"inferred","notes":"Use large touch targets, clear labels, minimal text input, and avoid cramped slider-heavy screens."}
+],
+"feature_list": {"mvp":[],"post_mvp":[],"explicitly_excluded":[]},
+"tech_stack": {"decided":[],"under_consideration":[],"rejected":[],"constraints":"The app must run locally on a LAN and be accessible from guests' phone browsers. It should not require accounts, external cloud services, paid services, teams, or constant live interaction. Technology should remain simple enough for a hobby/watchparty project."},
+"architecture_notes": {"high_level":"Recommended architecture is a small local client-server web app: mobile browser clients and an admin/results browser communicate with a local backend API. The backend stores state in SQLite. Guest clients can poll the backend every few seconds for current-act and voting-state changes. WebSockets are not required for MVP.","data_model":"Key entities: PartyRoom has many Participants, Acts, Ratings, FinalRankings, and optional Predictions. Participant belongs to one PartyRoom and has a display_name. Act belongs to one PartyRoom and has country, optional artist, optional title, running_order, and status. Rating belongs to one Participant and one Act and stores serious category scores, fun category scores, and trigger checkbox values. FinalRanking belongs to one Participant and contains ordered Act choices for ranks 1-10. ComputedResults aggregate ratings, ESC-style points, averages, polarization, and awards.","integrations":[],"deployment_target":"Locally hosted on a laptop, thin client, small server, or similar machine on the same Wi-Fi/LAN as guests. Access via local IP, local hostname, or QR code pointing to the local URL."},
+"ui_ux_notes": {"interface_type":"web UI","design_references":["Eurovision-style scoreboard","Party-game voting flow","Second-screen companion app"],"key_screens_or_flows":["Host creates party room","Host shows QR code on shared screen","Guest scans QR code and enters display name","Host selects current act","Host opens post-song voting","Guest submits serious and meme/drinking ratings","Host locks voting and advances to next act","Guest submits final Top 10 after all acts","Host reveals party scoreboard and statistics dashboard"],"ux_constraints":"The app must avoid distracting guests during songs. Guest forms should be short, mobile-friendly, and usable quickly after each act. Avoid live reaction spam, too many sliders, and complex registration. Shared results should be readable on a TV or laptop."},
+"user_stories": [],
+"scope_boundaries": {"in_scope":[],"out_of_scope":[],"ambiguous":[]},
+"open_questions": [],
+"risks_and_concerns": [],
+"suggested_starting_point": {"first_task":"Create the local MVP skeleton with room creation, QR join, name-only participants, act list, admin current-act control, and SQLite persistence.","rationale":"These are foundational for every other feature. Once the host can create a room, guests can join, and acts can be advanced, the voting forms and statistics can be added incrementally.","suggested_first_message":"Build the first MVP skeleton for the project 'ESC Watchparty Scoreboard'. Use a local web-app architecture with React + Vite frontend, FastAPI backend, SQLite database, and Docker Compose. Implement: create one party room, generate/display a QR join URL, allow guests to join with only a display name, store participants in SQLite, allow the admin to create/edit a simple act list with country/title/running_order, and allow the admin to set the current act and voting state. Do not implement teams, accounts, cloud hosting, or live reactions. Use simple polling rather than WebSockets for current-act state."},
+"reasoning_log": {"inference_notes":"Room creation, admin state management, duplicate vote handling, persistence, mobile browser support, QR-code mechanics, and local database use were inferred as architecturally necessary for the stated locally hosted watchparty voting concept. The specific recommended stack of React + FastAPI + SQLite is based on discussed options and suitability, not an explicit final user decision.","conflicting_signals":["Live reactions were initially suggested as a possible idea, but the user later said they may be too much because guests would constantly need to look at their phones. The brief treats live reactions as excluded from MVP and replaces them with post-song checkboxes.","The AI suggested several advanced statistics and official ESC comparison ideas, but the user only explicitly confirmed the combination of statistics and drinking/meme elements. The brief treats advanced comparison/export/prediction features as post-MVP or ambiguous."],"scope_creep_flags":["Official ESC result comparison","Prediction game","Export as image/PDF","Advanced personal voter profiles","WebSockets or real-time reactions","Automatic official ESC data import","Large configurable analytics dashboard","Generated drinking rules"],"annotation":"High confidence on core concept, local hosting, name-only participants, no teams, avoidance of live reactions, post-song voting, and combination of serious stats with meme/drinking elements. Medium confidence on exact stack and exact category list because those were suggested rather than explicitly finalized. Low confidence on official-result comparison, export, prediction game, and advanced statistics as MVP features; they should be treated as deferred unless explicitly confirmed."},
+"value_provenance": "Key information comes from the user's idea of an ESC watchparty web app for internal voting and interesting statistics; the user's refinement that it should combine statistics with drinking/meme elements; the user's explicit constraints that it should be locally hosted, have no teams, use only names, and avoid live reactions that make people constantly look at their phones; and AI-suggested implementation and feature ideas that were not rejected but should be treated as recommendations or post-MVP unless directly tied to the user's stated goals."
+}
