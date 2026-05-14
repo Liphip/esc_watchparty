@@ -123,13 +123,22 @@ def submit_top10(
 
     participant = _get_participant_or_403(room.id, x_participant_token, db)
 
-    # Validate all act IDs belong to the room
-    act_ids_in_room = {
-        a.id for a in db.query(Act.id).filter(Act.room_id == room.id).all()
+    eligible_act_ids = {
+        a.id
+        for a in db.query(Act.id)
+        .filter(Act.room_id == room.id, Act.status != "pending")
+        .all()
     }
+    expected_count = min(10, len(eligible_act_ids))
+    if expected_count == 0:
+        raise HTTPException(status_code=409, detail="No performed acts are available for Top 10 voting")
+    if len(body.rankings) != expected_count:
+        label = "Top 10" if expected_count == 10 else f"Top {expected_count}"
+        raise HTTPException(status_code=422, detail=f"Please submit a complete {label}")
+
     for aid in body.rankings:
-        if aid not in act_ids_in_room:
-            raise HTTPException(status_code=422, detail=f"Act {aid} not in room")
+        if aid not in eligible_act_ids:
+            raise HTTPException(status_code=422, detail=f"Act {aid} is not eligible for Top 10 voting")
 
     if len(body.rankings) != len(set(body.rankings)):
         raise HTTPException(status_code=422, detail="Duplicate act IDs in rankings")

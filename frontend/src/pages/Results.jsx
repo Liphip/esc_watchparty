@@ -12,13 +12,15 @@ const styles = {
 
 const RANK_MEDALS = ['🥇', '🥈', '🥉']
 
-const AWARD_DEFS = [
-  { key: 'staging', label: '🎭 Most Dramatic Entry', desc: 'Highest Staging Score' },
-  { key: 'vocals', label: '🎤 Best Vocals', desc: 'Highest Vocals Score' },
-  { key: 'meme_potential', label: '😂 Biggest Meme', desc: 'Highest Meme Potential' },
-  { key: 'esc_factor', label: '⭐ Most Eurovision', desc: 'Highest ESC Factor' },
-  { key: 'song_quality', label: '🎵 Best Song', desc: 'Highest Song Quality Score' },
-]
+const AWARD_LABELS = {
+  most_chaotic_act: ['Most Chaotic Act', 'Meme potential plus polarization'],
+  most_polarizing_act: ['Most Polarizing Act', 'Highest spread of ratings'],
+  robbed_act: ['Robbed Act', 'Strong ratings, low ESC points'],
+  most_meme_worthy_act: ['Most Meme-Worthy Act', 'Highest meme potential'],
+  harshest_voter: ['Harshest Voter', 'Lowest average score'],
+  kindest_voter: ['Kindest Voter', 'Highest average score'],
+  most_contrarian_voter: ['Most Contrarian Voter', 'Furthest from the group'],
+}
 
 function PulsingDots() {
   return (
@@ -86,18 +88,16 @@ export default function Results() {
   }
 
   const leaderboard = (results?.leaderboard || []).slice().sort((a, b) => (b.total_points || 0) - (a.total_points || 0))
-  const actStats = results?.act_stats || []
+  const actStats = results?.per_act_stats || []
   const voterStats = results?.voter_stats || []
-
-  // Compute awards
-  const awards = AWARD_DEFS.map(award => {
-    const best = actStats.reduce((best, act) => {
-      const score = act.avg_scores?.[award.key] ?? act[award.key] ?? 0
-      const bestScore = best ? (best.avg_scores?.[award.key] ?? best[award.key] ?? 0) : -1
-      return score > bestScore ? act : best
-    }, null)
-    return best ? { ...award, winner: best } : null
-  }).filter(Boolean)
+  const awards = Object.entries(results?.awards || {})
+    .filter(([, winner]) => winner)
+    .map(([key, winner]) => ({
+      key,
+      winner,
+      label: AWARD_LABELS[key]?.[0] || key,
+      desc: AWARD_LABELS[key]?.[1] || '',
+    }))
 
   return (
     <div style={styles.page}>
@@ -157,15 +157,21 @@ export default function Results() {
                   <strong style={{ color: '#ffd700' }}>{act.country}</strong>
                   {act.artist && <span style={{ color: '#ccc', fontSize: '0.9rem' }}>— {act.artist}</span>}
                 </div>
-                {act.avg_scores && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                    {Object.entries(act.avg_scores).map(([cat, score]) => (
-                      <span key={cat} style={{ ...styles.badge, background: '#0f3460', color: '#ffd700', border: '1px solid #ffd700' }}>
-                        {cat.replace(/_/g, ' ')}: {typeof score === 'number' ? score.toFixed(1) : score}
-                      </span>
-                    ))}
-                  </div>
-                )}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                  {[
+                    ['avg_overall', 'overall'],
+                    ['avg_song', 'song'],
+                    ['avg_vocals', 'vocals'],
+                    ['avg_staging', 'staging'],
+                    ['avg_esc_factor', 'ESC'],
+                    ['avg_meme', 'meme'],
+                    ['polarization', 'polarization'],
+                  ].map(([key, label]) => (
+                    <span key={key} style={{ ...styles.badge, background: '#0f3460', color: '#ffd700', border: '1px solid #ffd700' }}>
+                      {label}: {Number(act[key] || 0).toFixed(1)}
+                    </span>
+                  ))}
+                </div>
                 {act.trigger_counts && Object.keys(act.trigger_counts).length > 0 && (
                   <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                     {Object.entries(act.trigger_counts).map(([trigger, count]) => (
@@ -189,16 +195,16 @@ export default function Results() {
                 <thead>
                   <tr style={{ background: '#16213e' }}>
                     <th style={{ padding: '8px', textAlign: 'left', color: '#ffd700' }}>Participant</th>
-                    <th style={{ padding: '8px', textAlign: 'center', color: '#ffd700' }}>Acts Rated</th>
-                    <th style={{ padding: '8px', textAlign: 'center', color: '#ffd700' }}>Top 10 Submitted</th>
+                    <th style={{ padding: '8px', textAlign: 'center', color: '#ffd700' }}>Average</th>
+                    <th style={{ padding: '8px', textAlign: 'center', color: '#ffd700' }}>Contrarian</th>
                   </tr>
                 </thead>
                 <tbody>
                   {voterStats.map((voter, i) => (
                     <tr key={voter.participant_id || i} style={{ borderTop: '1px solid #0f3460' }}>
                       <td style={{ padding: '8px' }}>{voter.display_name}</td>
-                      <td style={{ padding: '8px', textAlign: 'center' }}>{voter.acts_rated ?? '—'}</td>
-                      <td style={{ padding: '8px', textAlign: 'center' }}>{voter.top10_submitted ? '✅' : '❌'}</td>
+                      <td style={{ padding: '8px', textAlign: 'center' }}>{Number(voter.harshness_score || 0).toFixed(1)}</td>
+                      <td style={{ padding: '8px', textAlign: 'center' }}>{Number(voter.contrarian_score || 0).toFixed(1)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -220,8 +226,7 @@ export default function Results() {
                   <div style={{ fontSize: '1.1rem', fontWeight: 'bold', marginBottom: '4px' }}>{award.label}</div>
                   <div style={{ color: '#888', fontSize: '0.8rem', marginBottom: '8px' }}>{award.desc}</div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span>{countryFlags[award.winner.country] || '🏳️'}</span>
-                    <span style={{ color: '#ffd700', fontWeight: 'bold' }}>{award.winner.country}</span>
+                    <span style={{ color: '#ffd700', fontWeight: 'bold' }}>{award.winner}</span>
                   </div>
                 </div>
               ))}

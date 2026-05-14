@@ -97,7 +97,12 @@ def set_current_act(
         and new_current.running_order < old_current.running_order
     )
 
-    # Clear is_current on all acts in room
+    if old_current is not None and old_current.id != new_current.id:
+        if old_current.status == "voting_open":
+            old_current.status = "voting_locked"
+        elif old_current.status == "voting_locked":
+            old_current.status = "done"
+
     db.query(Act).filter(Act.room_id == room.id).update({"is_current": False})
     new_current.is_current = True
 
@@ -119,6 +124,15 @@ def open_voting(
     room = _get_room_or_404(room_code, db)
     _require_admin(room, x_admin_token)
     act = _get_act_or_404(act_id, room, db)
+    old_current = db.query(Act).filter(Act.room_id == room.id, Act.is_current == True).first()
+    if old_current is not None and old_current.id != act.id:
+        if old_current.status == "voting_open":
+            old_current.status = "voting_locked"
+        elif old_current.status == "voting_locked":
+            old_current.status = "done"
+    db.query(Act).filter(Act.room_id == room.id, Act.status == "voting_open", Act.id != act.id).update({"status": "voting_locked"})
+    db.query(Act).filter(Act.room_id == room.id).update({"is_current": False})
+    act.is_current = True
     act.status = "voting_open"
     db.commit()
     db.refresh(act)

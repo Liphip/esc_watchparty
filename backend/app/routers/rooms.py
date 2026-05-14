@@ -107,6 +107,7 @@ def get_state(room_code: str, db: Session = Depends(get_db)):
     room = _get_room_or_404(room_code, db)
     current = _current_act_summary(room)
     return RoomState(
+        current_act_id=current.id if current else None,
         current_act=current,
         voting_status=current.status if current else None,
         participants_count=db.query(Participant).filter(Participant.room_id == room.id).count(),

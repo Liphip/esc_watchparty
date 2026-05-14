@@ -6,6 +6,7 @@ const ESC_POINTS = [12, 10, 8, 7, 6, 5, 4, 3, 2, 1]
 
 export default function Top10Form({ roomCode, participantToken, acts, existingTop10, onSubmitted }) {
   const performedActs = acts.filter(a => a.status !== 'pending')
+  const expectedCount = Math.min(10, performedActs.length)
 
   const [ranking, setRanking] = useState(() => {
     if (existingTop10 && Array.isArray(existingTop10)) {
@@ -20,7 +21,7 @@ export default function Top10Form({ roomCode, participantToken, acts, existingTo
   const rankedActs = ranking.map(id => performedActs.find(a => a.id === id)).filter(Boolean)
 
   const addToRanking = (act) => {
-    if (ranking.length < 10) {
+    if (ranking.length < expectedCount) {
       setRanking(prev => [...prev, act.id])
     }
   }
@@ -48,8 +49,8 @@ export default function Top10Form({ roomCode, participantToken, acts, existingTo
   }
 
   const handleSubmit = async () => {
-    if (ranking.length === 0) {
-      setError('Please select at least 1 act.')
+    if (ranking.length !== expectedCount) {
+      setError(`Please complete your Top ${expectedCount}.`)
       return
     }
     setLoading(true)
@@ -99,13 +100,13 @@ export default function Top10Form({ roomCode, participantToken, acts, existingTo
             availableActs.map(act => (
               <div
                 key={act.id}
-                style={{ ...actItemStyle, opacity: ranking.length >= 10 ? 0.5 : 1 }}
+                style={{ ...actItemStyle, opacity: ranking.length >= expectedCount ? 0.5 : 1 }}
                 onClick={() => addToRanking(act)}
-                title={ranking.length >= 10 ? 'Top 10 is full' : 'Click to add'}
+                title={ranking.length >= expectedCount ? `Top ${expectedCount} is full` : 'Click to add'}
               >
                 <span>{countryFlags[act.country] || '🏳️'}</span>
                 <span style={{ flex: 1, fontSize: '0.9rem' }}>{act.country}</span>
-                {ranking.length < 10 && <span style={{ color: '#4caf50', fontSize: '0.8rem' }}>+ Add</span>}
+                {ranking.length < expectedCount && <span style={{ color: '#4caf50', fontSize: '0.8rem' }}>+ Add</span>}
               </div>
             ))
           )}
@@ -114,7 +115,7 @@ export default function Top10Form({ roomCode, participantToken, acts, existingTo
         {/* Your Top 10 */}
         <div style={colStyle}>
           <h4 style={{ color: '#ffd700', marginBottom: '10px' }}>
-            🏆 Your Top 10 ({rankedActs.length}/10)
+            🏆 Your Top {expectedCount} ({rankedActs.length}/{expectedCount})
           </h4>
           {rankedActs.length === 0 ? (
             <p style={{ color: '#888', fontSize: '0.9rem' }}>Click acts on the left to add them.</p>
@@ -145,7 +146,7 @@ export default function Top10Form({ roomCode, participantToken, acts, existingTo
           minHeight: '44px', opacity: loading ? 0.7 : 1,
         }}
         onClick={handleSubmit}
-        disabled={loading || ranking.length === 0}
+        disabled={loading || ranking.length !== expectedCount}
       >
         {loading ? '⏳ Submitting...' : (existingTop10 ? '✅ Update Top 10' : '📤 Submit Top 10')}
       </button>

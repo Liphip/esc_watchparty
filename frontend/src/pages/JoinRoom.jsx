@@ -32,8 +32,8 @@ export default function JoinRoom() {
       const data = await joinRoom(roomCode, displayName.trim())
       if (data?.token) {
         localStorage.setItem(`participantToken_${roomCode}`, data.token)
-        localStorage.setItem(`participantId_${roomCode}`, data.id)
-        localStorage.setItem(`displayName_${roomCode}`, displayName.trim())
+        localStorage.setItem(`participantId_${roomCode}`, data.participant_id)
+        localStorage.setItem(`displayName_${roomCode}`, data.display_name)
         navigate(`/room/${roomCode}`)
       } else {
         setError(data?.detail || 'Failed to join room. Check the room code and try again.')

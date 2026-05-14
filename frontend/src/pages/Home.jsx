@@ -22,9 +22,9 @@ export default function Home() {
     setError(null)
     try {
       const data = await createRoom()
-      if (data?.code && data?.admin_token) {
-        localStorage.setItem(`adminToken_${data.code}`, data.admin_token)
-        navigate(`/room/${data.code}/admin`)
+      if (data?.room_code && data?.admin_token) {
+        localStorage.setItem(`adminToken_${data.room_code}`, data.admin_token)
+        navigate(`/room/${data.room_code}/admin`)
       } else {
         setError('Failed to create room. Please try again.')
       }

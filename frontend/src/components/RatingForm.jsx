@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { submitRating } from '../api'
 
 const CATEGORIES = [
-  { key: 'song_quality', label: '🎵 Song Quality' },
-  { key: 'vocals', label: '🎤 Vocals' },
-  { key: 'staging', label: '🎭 Staging' },
-  { key: 'esc_factor', label: '⭐ ESC Factor' },
-  { key: 'meme_potential', label: '😂 Meme Potential' },
+  { key: 'song_score', label: '🎵 Song Quality' },
+  { key: 'vocals_score', label: '🎤 Vocals' },
+  { key: 'staging_score', label: '🎭 Staging' },
+  { key: 'esc_factor_score', label: '⭐ ESC Factor' },
+  { key: 'meme_potential_score', label: '😂 Meme Potential' },
 ]
 
 const TRIGGERS = [

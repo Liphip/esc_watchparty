@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # ── PartyRoom ────────────────────────────────────────────────────────────────
@@ -39,6 +39,7 @@ class RoomInfo(BaseModel):
 
 
 class RoomState(BaseModel):
+    current_act_id: Optional[int]
     current_act: Optional[ActSummary]
     voting_status: Optional[str]
     participants_count: int
@@ -50,6 +51,14 @@ class RoomState(BaseModel):
 
 class ParticipantJoin(BaseModel):
     display_name: str = Field(..., min_length=1, max_length=64)
+
+    @field_validator("display_name")
+    @classmethod
+    def display_name_must_not_be_blank(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Display name is required")
+        return stripped
 
 
 class ParticipantJoined(BaseModel):

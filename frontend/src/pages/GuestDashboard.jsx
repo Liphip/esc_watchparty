@@ -17,7 +17,6 @@ export default function GuestDashboard() {
   const navigate = useNavigate()
 
   const participantToken = localStorage.getItem(`participantToken_${roomCode}`)
-  const participantId = localStorage.getItem(`participantId_${roomCode}`)
   const displayName = localStorage.getItem(`displayName_${roomCode}`)
 
   useEffect(() => {
@@ -85,7 +84,7 @@ export default function GuestDashboard() {
     }
   }, [roomState?.current_act_id, loadRatingForAct])
 
-  const currentAct = acts.find(a => a.id === roomState?.current_act_id)
+  const currentAct = roomState?.current_act || acts.find(a => a.id === roomState?.current_act_id)
   const performedActs = acts.filter(a => a.status !== 'pending')
 
   if (!participantToken) return null
@@ -132,6 +131,7 @@ export default function GuestDashboard() {
 
               {currentAct.status === 'voting_open' && (
                 <RatingForm
+                  key={currentAct.id}
                   roomCode={roomCode}
                   participantToken={participantToken}
                   actId={currentAct.id}
@@ -151,10 +151,16 @@ export default function GuestDashboard() {
                     <div style={{ background: '#16213e', borderRadius: '8px', padding: '12px', marginTop: '8px' }}>
                       <strong style={{ color: '#ffd700' }}>Your rating submitted ✅</strong>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
-                        {['song_quality', 'vocals', 'staging', 'esc_factor', 'meme_potential'].map(cat => (
+                        {[
+                          ['song_score', 'song'],
+                          ['vocals_score', 'vocals'],
+                          ['staging_score', 'staging'],
+                          ['esc_factor_score', 'ESC'],
+                          ['meme_potential_score', 'meme'],
+                        ].map(([cat, label]) => (
                           myRatings[currentAct.id][cat] !== undefined && (
                             <span key={cat} style={{ ...styles.badge, background: '#0f3460', color: '#ffd700', border: '1px solid #ffd700' }}>
-                              {cat.replace('_', ' ')}: {myRatings[currentAct.id][cat]}
+                              {label}: {myRatings[currentAct.id][cat]}
                             </span>
                           )
                         ))}

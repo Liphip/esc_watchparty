@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { getActs, getParticipants, revealResults, openTop10, closeTop10 } from '../api'
+import { getActs, getParticipants, getRoomState, revealResults, openTop10, closeTop10 } from '../api'
 import QRCodeDisplay from '../components/QRCodeDisplay'
 import ActList from '../components/ActList'
 import ActForm from '../components/ActForm'
@@ -44,12 +44,17 @@ export default function AdminRoom() {
   const fetchData = useCallback(async () => {
     if (!adminToken) return
     try {
-      const [actsData, participantsData] = await Promise.all([
+      const [actsData, participantsData, stateData] = await Promise.all([
         getActs(roomCode),
         getParticipants(roomCode, adminToken),
+        getRoomState(roomCode),
       ])
       setActs(Array.isArray(actsData) ? actsData : [])
       setParticipants(Array.isArray(participantsData) ? participantsData : [])
+      if (stateData && !stateData.detail) {
+        setTop10Open(Boolean(stateData.top10_open))
+        setResultsRevealed(Boolean(stateData.reveal_results))
+      }
     } catch (e) {
       setError('Failed to load room data.')
     } finally {
@@ -73,8 +78,8 @@ export default function AdminRoom() {
   const handleRevealResults = async () => {
     setActionLoading(true)
     try {
-      await revealResults(roomCode, adminToken)
-      setResultsRevealed(r => !r)
+      const data = await revealResults(roomCode, adminToken)
+      if (data && !data.detail) setResultsRevealed(Boolean(data.reveal_results))
     } catch (e) {
       setError('Failed to update results visibility.')
     } finally {
@@ -85,8 +90,8 @@ export default function AdminRoom() {
   const handleOpenTop10 = async () => {
     setActionLoading(true)
     try {
-      await openTop10(roomCode, adminToken)
-      setTop10Open(true)
+      const data = await openTop10(roomCode, adminToken)
+      if (data && !data.detail) setTop10Open(Boolean(data.top10_open))
     } catch (e) {
       setError('Failed to open Top 10 voting.')
     } finally {
@@ -97,8 +102,8 @@ export default function AdminRoom() {
   const handleCloseTop10 = async () => {
     setActionLoading(true)
     try {
-      await closeTop10(roomCode, adminToken)
-      setTop10Open(false)
+      const data = await closeTop10(roomCode, adminToken)
+      if (data && !data.detail) setTop10Open(Boolean(data.top10_open))
     } catch (e) {
       setError('Failed to close Top 10 voting.')
     } finally {
