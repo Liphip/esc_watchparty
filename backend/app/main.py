@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -9,8 +11,15 @@ def create_tables():
     Base.metadata.create_all(bind=engine)
 
 
-app = FastAPI(title="ESC Watchparty Scoreboard", version="1.0.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_tables()
+    yield
 
+
+app = FastAPI(title="ESC Watchparty Scoreboard", version="1.0.0", lifespan=lifespan)
+
+# Allow all origins to support localhost development and LAN IP access
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -18,11 +27,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-
-@app.on_event("startup")
-def on_startup():
-    create_tables()
 
 
 @app.get("/", tags=["health"])

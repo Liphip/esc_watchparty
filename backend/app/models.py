@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import (
     Boolean,
@@ -19,7 +19,7 @@ class PartyRoom(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     room_code = Column(String(6), unique=True, nullable=False, index=True)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
     admin_token = Column(String, nullable=False)
     reveal_results = Column(Boolean, default=False, nullable=False)
     top10_open = Column(Boolean, default=False, nullable=False)
@@ -37,7 +37,7 @@ class Participant(Base):
     room_id = Column(Integer, ForeignKey("party_rooms.id"), nullable=False)
     display_name = Column(String, nullable=False)
     token = Column(String, nullable=False, unique=True)
-    joined_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    joined_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     room = relationship("PartyRoom", back_populates="participants")
     ratings = relationship("Rating", back_populates="participant", cascade="all, delete-orphan")
@@ -73,7 +73,7 @@ class Rating(Base):
     esc_factor_score = Column(Integer, nullable=False)
     meme_potential_score = Column(Integer, nullable=False)
     triggers = Column(String, default="[]", nullable=False)
-    submitted_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    submitted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     __table_args__ = (UniqueConstraint("participant_id", "act_id", name="uq_rating_participant_act"),)
 
@@ -89,7 +89,7 @@ class FinalRanking(Base):
     participant_id = Column(Integer, ForeignKey("participants.id"), nullable=False, unique=True)
     room_id = Column(Integer, ForeignKey("party_rooms.id"), nullable=False)
     rankings = Column(String, default="[]", nullable=False)
-    submitted_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    submitted_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     participant = relationship("Participant", back_populates="final_ranking")
     room = relationship("PartyRoom", back_populates="final_rankings")

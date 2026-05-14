@@ -1,5 +1,5 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy.orm import Session
@@ -68,7 +68,7 @@ def submit_rating(
         existing.esc_factor_score = body.esc_factor_score
         existing.meme_potential_score = body.meme_potential_score
         existing.triggers = triggers_json
-        existing.submitted_at = datetime.utcnow()
+        existing.submitted_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(existing)
         return _rating_to_out(existing)
@@ -143,7 +143,7 @@ def submit_top10(
 
     if existing:
         existing.rankings = rankings_json
-        existing.submitted_at = datetime.utcnow()
+        existing.submitted_at = datetime.now(timezone.utc)
         db.commit()
         db.refresh(existing)
         return Top10Out(
