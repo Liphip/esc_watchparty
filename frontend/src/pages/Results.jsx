@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { getResults } from '../api'
+import { getConfig, getResults } from '../api'
 import { countryFlags } from '../components/ActList'
 
 const styles = {
@@ -41,6 +41,7 @@ export default function Results() {
   const adminToken = localStorage.getItem(`adminToken_${roomCode}`) || null
 
   const [results, setResults] = useState(undefined) // undefined = loading, null = forbidden
+  const [config, setConfig] = useState({ acts: [], triggers: [] })
   const [loading, setLoading] = useState(true)
 
   const fetchResults = useCallback(async () => {
@@ -59,6 +60,14 @@ export default function Results() {
     const intervalId = setInterval(fetchResults, 10000)
     return () => clearInterval(intervalId)
   }, [fetchResults])
+
+  useEffect(() => {
+    getConfig()
+      .then(data => {
+        if (data && !data.detail) setConfig(data)
+      })
+      .catch(() => {})
+  }, [])
 
   if (loading) {
     return (
@@ -90,6 +99,12 @@ export default function Results() {
   const leaderboard = (results?.leaderboard || []).slice().sort((a, b) => (b.total_points || 0) - (a.total_points || 0))
   const actStats = results?.per_act_stats || []
   const voterStats = results?.voter_stats || []
+  const triggerLabels = Object.fromEntries(
+    (config.triggers || []).map(trigger => [
+      trigger.id,
+      [trigger.emoji, trigger.label].filter(Boolean).join(' '),
+    ])
+  )
   const awards = Object.entries(results?.awards || {})
     .filter(([, winner]) => winner)
     .map(([key, winner]) => ({
@@ -176,7 +191,7 @@ export default function Results() {
                   <div style={{ marginTop: '8px', display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                     {Object.entries(act.trigger_counts).map(([trigger, count]) => (
                       <span key={trigger} style={{ ...styles.badge, background: '#e91e8c33', color: '#e91e8c', border: '1px solid #e91e8c' }}>
-                        {trigger}: {count}×
+                        {triggerLabels[trigger] || trigger}: {count}×
                       </span>
                     ))}
                   </div>

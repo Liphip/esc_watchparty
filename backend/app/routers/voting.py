@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Act, FinalRanking, Participant, Rating
 from ..schemas import RatingOut, RatingSubmit, Top10Out, Top10Submit
+from ..static_config import get_config
 from .rooms import _get_room_or_404
 
 router = APIRouter()
@@ -53,6 +54,11 @@ def submit_rating(
         raise HTTPException(status_code=404, detail="Act not found")
     if act.status != "voting_open":
         raise HTTPException(status_code=409, detail="Voting is not open for this act")
+
+    allowed_trigger_ids = {trigger.id for trigger in get_config().triggers}
+    unknown_triggers = sorted(set(body.triggers) - allowed_trigger_ids)
+    if unknown_triggers:
+        raise HTTPException(status_code=422, detail=f"Unknown triggers: {', '.join(unknown_triggers)}")
 
     existing = (
         db.query(Rating)

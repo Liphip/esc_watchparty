@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { getRoomState, getActs, getRating, getTop10 } from '../api'
+import { getConfig, getRoomState, getActs, getRating, getTop10 } from '../api'
 import RatingForm from '../components/RatingForm'
 import Top10Form from '../components/Top10Form'
 import { countryFlags } from '../components/ActList'
@@ -30,6 +30,7 @@ export default function GuestDashboard() {
   const [myRatings, setMyRatings] = useState({})
   const [myTop10, setMyTop10] = useState(null)
   const [top10Submitted, setTop10Submitted] = useState(false)
+  const [config, setConfig] = useState({ acts: [], triggers: [] })
   const [loading, setLoading] = useState(true)
 
   const loadRatingForAct = useCallback(async (actId) => {
@@ -63,6 +64,14 @@ export default function GuestDashboard() {
     const intervalId = setInterval(fetchState, 5000)
     return () => clearInterval(intervalId)
   }, [fetchState, participantToken])
+
+  useEffect(() => {
+    getConfig()
+      .then(data => {
+        if (data && !data.detail) setConfig(data)
+      })
+      .catch(() => {})
+  }, [])
 
   // Load top10 on mount
   useEffect(() => {
@@ -136,6 +145,7 @@ export default function GuestDashboard() {
                   participantToken={participantToken}
                   actId={currentAct.id}
                   existingRating={myRatings[currentAct.id] || null}
+                  triggers={config.triggers || []}
                   onSubmitted={(rating) => {
                     setMyRatings(prev => ({ ...prev, [currentAct.id]: rating }))
                   }}

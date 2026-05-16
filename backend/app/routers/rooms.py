@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import Act, PartyRoom, Participant
 from ..schemas import RoomCreated, RoomInfo, RoomState, ActSummary
+from ..static_config import get_config
 
 router = APIRouter()
 
@@ -46,6 +47,19 @@ def create_room(db: Session = Depends(get_db)):
         admin_token=str(uuid.uuid4()),
     )
     db.add(room)
+    db.flush()
+
+    for act_config in sorted(get_config().acts, key=lambda act: act.running_order):
+        db.add(
+            Act(
+                room_id=room.id,
+                country=act_config.country,
+                artist=act_config.artist,
+                title=act_config.title,
+                running_order=act_config.running_order,
+            )
+        )
+
     db.commit()
     db.refresh(room)
     return RoomCreated(room_id=room.id, room_code=room.room_code, admin_token=room.admin_token)

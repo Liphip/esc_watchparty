@@ -42,6 +42,15 @@ npm run dev
 
 The frontend dev server proxies `/api` requests to `http://localhost:8000`.
 
+## Static Configuration
+
+Edit `backend/app/watchparty-config.json` to predefine the acts copied into each new room and the meme/drinking triggers shown in the rating form.
+
+- `acts` entries support `country`, `artist`, `title`, and `running_order`
+- `triggers` entries support `id`, `label`, and optional `emoji`
+- The backend exposes the active config at `/api/config`
+- To use another config file, set `WATCHPARTY_CONFIG_PATH` for the backend process
+
 ## Tech Stack
 
 - **Frontend**: React 18 + Vite 5 + React Router 6

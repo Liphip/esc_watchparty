@@ -4,6 +4,42 @@ from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field, field_validator
 
 
+# ── Static App Config ────────────────────────────────────────────────────────
+
+class StaticActConfig(BaseModel):
+    country: str = Field(..., min_length=1, max_length=64)
+    artist: Optional[str] = None
+    title: Optional[str] = None
+    running_order: int = Field(..., ge=1)
+
+
+class TriggerConfig(BaseModel):
+    id: str = Field(..., min_length=1, max_length=64, pattern=r"^[a-z0-9_:-]+$")
+    label: str = Field(..., min_length=1, max_length=64)
+    emoji: Optional[str] = None
+
+
+class AppConfig(BaseModel):
+    acts: List[StaticActConfig] = Field(default_factory=list)
+    triggers: List[TriggerConfig] = Field(default_factory=list)
+
+    @field_validator("acts")
+    @classmethod
+    def act_running_order_must_be_unique(cls, acts: List[StaticActConfig]) -> List[StaticActConfig]:
+        running_orders = [act.running_order for act in acts]
+        if len(running_orders) != len(set(running_orders)):
+            raise ValueError("Act running_order values must be unique")
+        return acts
+
+    @field_validator("triggers")
+    @classmethod
+    def trigger_ids_must_be_unique(cls, triggers: List[TriggerConfig]) -> List[TriggerConfig]:
+        trigger_ids = [trigger.id for trigger in triggers]
+        if len(trigger_ids) != len(set(trigger_ids)):
+            raise ValueError("Trigger ids must be unique")
+        return triggers
+
+
 # ── PartyRoom ────────────────────────────────────────────────────────────────
 
 class RoomCreate(BaseModel):

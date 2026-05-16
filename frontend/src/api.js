@@ -8,6 +8,9 @@ const parseJson = async (response) => {
   return data
 }
 
+// Config
+export const getConfig = () => fetch(`${API_BASE}/api/config`).then(parseJson)
+
 // Rooms
 export const createRoom = () => fetch(`${API_BASE}/api/rooms`, {method: 'POST'}).then(parseJson)
 export const getRoom = (code) => fetch(`${API_BASE}/api/rooms/${code}`).then(parseJson)

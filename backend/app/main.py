@@ -4,7 +4,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import Base, engine
-from .routers import acts, participants, results, rooms, voting
+from .routers import acts, config, participants, results, rooms, voting
+from .static_config import get_config
 
 
 def create_tables():
@@ -14,6 +15,7 @@ def create_tables():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     create_tables()
+    get_config()
     yield
 
 
@@ -36,6 +38,9 @@ def health_check():
 
 # Rooms
 app.include_router(rooms.router, prefix="/api/rooms", tags=["rooms"])
+
+# Static configuration
+app.include_router(config.router, prefix="/api/config", tags=["config"])
 
 # Participants (nested under room_code)
 app.include_router(

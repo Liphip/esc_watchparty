@@ -9,12 +9,6 @@ const CATEGORIES = [
   { key: 'meme_potential_score', label: '😂 Meme Potential' },
 ]
 
-const TRIGGERS = [
-  "🔥 Fire", "💨 Wind Machine", "🎵 Key Change", "🎭 Costume Reveal",
-  "🎸 Weird Instrument", "🌍 Ethno Drop", "💨 Smoke Machine", "🏗️ Giant Prop",
-  "👨‍⚖️ Jury Bait", "📱 TikTok Bait", "🗣️ Shouts Europe", "🎤 Floor Crawling",
-]
-
 function initScores(existingRating) {
   const defaults = {}
   CATEGORIES.forEach(c => {
@@ -27,7 +21,11 @@ function initTriggers(existingRating) {
   return new Set(existingRating?.triggers || [])
 }
 
-export default function RatingForm({ roomCode, participantToken, actId, existingRating, onSubmitted }) {
+function formatTrigger(trigger) {
+  return [trigger.emoji, trigger.label].filter(Boolean).join(' ')
+}
+
+export default function RatingForm({ roomCode, participantToken, actId, existingRating, triggers, onSubmitted }) {
   const [scores, setScores] = useState(() => initScores(existingRating))
   const [selectedTriggers, setSelectedTriggers] = useState(() => initTriggers(existingRating))
   const [loading, setLoading] = useState(false)
@@ -107,14 +105,16 @@ export default function RatingForm({ roomCode, participantToken, actId, existing
       <div style={{ marginBottom: '16px' }}>
         <p style={{ color: '#ffd700', fontSize: '14px', marginBottom: '8px' }}>🎭 Meme / Drinking Triggers:</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-          {TRIGGERS.map(trigger => (
-            <label key={trigger} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', color: '#ccc' }}>
+          {triggers.length === 0 ? (
+            <span style={{ color: '#888', fontSize: '13px' }}>No triggers configured.</span>
+          ) : triggers.map(trigger => (
+            <label key={trigger.id} style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', fontSize: '13px', color: '#ccc' }}>
               <input
                 type="checkbox"
-                checked={selectedTriggers.has(trigger)}
-                onChange={() => handleTrigger(trigger)}
+                checked={selectedTriggers.has(trigger.id)}
+                onChange={() => handleTrigger(trigger.id)}
               />
-              {trigger}
+              {formatTrigger(trigger)}
             </label>
           ))}
         </div>
